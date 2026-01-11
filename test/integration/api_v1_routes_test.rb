@@ -27,4 +27,11 @@ class ApiV1RoutesTest < ActionDispatch::IntegrationTest
       { controller: 'api/v1/salaries', action: 'show', employee_id: 'abc-123' }
     )
   end
+
+  test 'should route to metrics' do
+    assert_routing(
+      { method: 'get', path: '/api/v1/salaries/metrics' },
+      { controller: 'api/v1/salaries', action: 'metrics' }
+    )
+  end
 end
