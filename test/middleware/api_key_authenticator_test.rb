@@ -82,4 +82,61 @@ class ApiKeyAuthenticatorTest < ActiveSupport::TestCase
 
     assert_equal 'ApiKey realm="API"', headers['WWW-Authenticate']
   end
+
+  # ============================================
+  # Excluded Paths Tests
+  # ============================================
+
+  test 'allows health check endpoint without API key' do
+    env = mock_env(path: '/up')
+    status, _headers, _body = @middleware.call(env)
+
+    assert_equal 200, status
+  end
+
+  test 'allows apipie documentation without API key' do
+    env = mock_env(path: '/apipie')
+    status, _headers, _body = @middleware.call(env)
+
+    assert_equal 200, status
+  end
+
+  test 'allows apipie JSON endpoint without API key' do
+    env = mock_env(path: '/apipie.json')
+    status, _headers, _body = @middleware.call(env)
+
+    assert_equal 200, status
+  end
+
+  test 'allows nested apipie paths without API key' do
+    env = mock_env(path: '/apipie/1.0.html')
+    status, _headers, _body = @middleware.call(env)
+
+    assert_equal 200, status
+  end
+
+  # ============================================
+  # API Endpoints Require Authentication
+  # ============================================
+
+  test 'requires API key for employees endpoint' do
+    env = mock_env(path: '/api/v1/employees')
+    status, _headers, _body = @middleware.call(env)
+
+    assert_equal 401, status
+  end
+
+  test 'requires API key for salary endpoint' do
+    env = mock_env(path: '/api/v1/employees/123/salary')
+    status, _headers, _body = @middleware.call(env)
+
+    assert_equal 401, status
+  end
+
+  test 'requires API key for metrics endpoint' do
+    env = mock_env(path: '/api/v1/salaries/metrics')
+    status, _headers, _body = @middleware.call(env)
+
+    assert_equal 401, status
+  end
 end
