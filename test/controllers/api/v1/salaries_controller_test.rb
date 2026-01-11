@@ -75,4 +75,27 @@ class Api::V1::SalariesControllerTest < ActionDispatch::IntegrationTest
     json_response = JSON.parse(response.body)
     assert_equal 'Employee not found', json_response['error']
   end
+
+  # Metrics endpoint tests
+  test 'should return metrics filtered by country with all metrics' do
+    Employee.create!(full_name: 'John Doe', job_title: 'Software Engineer', country: @india, salary: 100_000.0)
+    Employee.create!(full_name: 'Jane Smith', job_title: 'Product Manager', country: @india, salary: 150_000.0)
+    Employee.create!(full_name: 'Bob Wilson', job_title: 'Designer', country: @usa, salary: 80_000.0)
+
+    get metrics_api_v1_salaries_url, params: {
+      filter_by: 'country',
+      filter_value: 'IN',
+      metrics: %w[avg min max count]
+    }
+
+    assert_response :success
+    json_response = JSON.parse(response.body)
+
+    assert_equal 'country', json_response['filter_by']
+    assert_equal 'IN', json_response['filter_value']
+    assert_equal 125_000.0, json_response['metrics']['avg_salary']
+    assert_equal 100_000.0, json_response['metrics']['min_salary']
+    assert_equal 150_000.0, json_response['metrics']['max_salary']
+    assert_equal 2, json_response['metrics']['employee_count']
+  end
 end
