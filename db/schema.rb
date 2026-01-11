@@ -22,7 +22,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_11_142415) do
   end
 
   create_table "employees", force: :cascade do |t|
-    t.string "country", null: false
+    t.integer "country_id"
     t.datetime "created_at", null: false
     t.string "email", limit: 255
     t.string "employee_id", null: false
@@ -30,9 +30,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_11_142415) do
     t.string "job_title", null: false
     t.decimal "salary", precision: 10, scale: 2, null: false
     t.datetime "updated_at", null: false
-    t.index ["country"], name: "index_employees_on_country"
+    t.index ["country_id"], name: "index_employees_on_country_id"
     t.index ["email"], name: "index_employees_on_email", unique: true, where: "email IS NOT NULL"
     t.index ["employee_id"], name: "index_employees_on_employee_id", unique: true
     t.index ["salary"], name: "index_employees_on_salary"
   end
+
+  add_foreign_key "employees", "countries"
 end

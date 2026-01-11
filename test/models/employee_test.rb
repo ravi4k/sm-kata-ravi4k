@@ -1,11 +1,15 @@
 require 'test_helper'
 
 class EmployeeTest < ActiveSupport::TestCase
+  setup do
+    @country = Country.create!(code: 'IN', name: 'India', tds_rate: 10.0)
+  end
+
   test 'should be valid with all required attributes' do
     employee = Employee.new(
       full_name: Faker::Name.name,
       job_title: Faker::Job.title,
-      country: Faker::Address.country,
+      country: @country,
       salary: Faker::Number.between(from: 10_000, to: 100_000).to_f
     )
     assert employee.valid?
@@ -14,7 +18,7 @@ class EmployeeTest < ActiveSupport::TestCase
   test 'should require full_name' do
     employee = Employee.new(
       job_title: Faker::Job.title,
-      country: Faker::Address.country,
+      country: @country,
       salary: Faker::Number.between(from: 10_000, to: 100_000).to_f
     )
     assert_not employee.valid?
@@ -24,7 +28,7 @@ class EmployeeTest < ActiveSupport::TestCase
   test 'should require job_title' do
     employee = Employee.new(
       full_name: Faker::Name.name,
-      country: Faker::Address.country,
+      country: @country,
       salary: Faker::Number.between(from: 10_000, to: 100_000).to_f
     )
     assert_not employee.valid?
@@ -38,14 +42,14 @@ class EmployeeTest < ActiveSupport::TestCase
       salary: Faker::Number.between(from: 10_000, to: 100_000).to_f
     )
     assert_not employee.valid?
-    assert_includes employee.errors[:country], "can't be blank"
+    assert_includes employee.errors[:country], 'must exist'
   end
 
   test 'should require salary' do
     employee = Employee.new(
       full_name: Faker::Name.name,
       job_title: Faker::Job.title,
-      country: Faker::Address.country
+      country: @country
     )
     assert_not employee.valid?
     assert_includes employee.errors[:salary], "can't be blank"
@@ -55,7 +59,7 @@ class EmployeeTest < ActiveSupport::TestCase
     employee = Employee.new(
       full_name: Faker::Name.name,
       job_title: Faker::Job.title,
-      country: Faker::Address.country,
+      country: @country,
       salary: -10_000
     )
     assert_not employee.valid?
@@ -66,7 +70,7 @@ class EmployeeTest < ActiveSupport::TestCase
     employee = Employee.new(
       full_name: 'A',
       job_title: Faker::Job.title,
-      country: Faker::Address.country,
+      country: @country,
       salary: Faker::Number.between(from: 10_000, to: 100_000).to_f
     )
     assert_not employee.valid?
@@ -77,7 +81,7 @@ class EmployeeTest < ActiveSupport::TestCase
     employee = Employee.new(
       full_name: 'A' * 101,
       job_title: Faker::Job.title,
-      country: Faker::Address.country,
+      country: @country,
       salary: Faker::Number.between(from: 10_000, to: 100_000).to_f
     )
     assert_not employee.valid?
@@ -88,7 +92,7 @@ class EmployeeTest < ActiveSupport::TestCase
     employee = Employee.new(
       full_name: 'John123 Doe!',
       job_title: Faker::Job.title,
-      country: Faker::Address.country,
+      country: @country,
       salary: Faker::Number.between(from: 10_000, to: 100_000).to_f
     )
     assert_not employee.valid?
@@ -99,17 +103,29 @@ class EmployeeTest < ActiveSupport::TestCase
     employee = Employee.new(
       full_name: "Mary-Jane O'Brien",
       job_title: Faker::Job.title,
-      country: Faker::Address.country,
+      country: @country,
       salary: Faker::Number.between(from: 10_000, to: 100_000).to_f
     )
     assert employee.valid?
   end
 
+  test 'should require job_title to be at least 2 characters' do
+    employee = Employee.new(
+      full_name: Faker::Name.name,
+      job_title: 'A',
+      country: @country,
+      salary: Faker::Number.between(from: 10_000, to: 100_000).to_f
+    )
+    assert_not employee.valid?
+    assert employee.errors[:job_title].any? { |msg| msg.include?('too short') }
+  end
+
+  # Salary range tests
   test 'should reject salary exceeding maximum' do
     employee = Employee.new(
       full_name: Faker::Name.name,
       job_title: Faker::Job.title,
-      country: Faker::Address.country,
+      country: @country,
       salary: 100_000_001
     )
     assert_not employee.valid?
@@ -120,7 +136,7 @@ class EmployeeTest < ActiveSupport::TestCase
     employee = Employee.new(
       full_name: Faker::Name.name,
       job_title: Faker::Job.title,
-      country: Faker::Address.country,
+      country: @country,
       salary: Faker::Number.between(from: 10_000, to: 100_000).to_f
     )
     assert_nil employee.employee_id
@@ -134,14 +150,14 @@ class EmployeeTest < ActiveSupport::TestCase
       employee_id: employee_id,
       full_name: Faker::Name.name,
       job_title: Faker::Job.title,
-      country: Faker::Address.country,
+      country: @country,
       salary: Faker::Number.between(from: 10_000, to: 100_000).to_f
     )
     employee = Employee.new(
       employee_id: employee_id,
       full_name: Faker::Name.name,
       job_title: Faker::Job.title,
-      country: Faker::Address.country,
+      country: @country,
       salary: Faker::Number.between(from: 10_000, to: 100_000).to_f
     )
     assert_not employee.valid?
@@ -152,7 +168,7 @@ class EmployeeTest < ActiveSupport::TestCase
     employee = Employee.new(
       full_name: Faker::Name.name,
       job_title: Faker::Job.title,
-      country: Faker::Address.country,
+      country: @country,
       salary: Faker::Number.between(from: 10_000, to: 100_000).to_f
     )
     assert employee.save
@@ -165,7 +181,7 @@ class EmployeeTest < ActiveSupport::TestCase
     employee = Employee.new(
       full_name: Faker::Name.name,
       job_title: Faker::Job.title,
-      country: Faker::Address.country,
+      country: @country,
       salary: Faker::Number.between(from: 10_000, to: 100_000).to_f
     )
     assert employee.valid?
@@ -175,7 +191,7 @@ class EmployeeTest < ActiveSupport::TestCase
     employee = Employee.new(
       full_name: Faker::Name.name,
       job_title: Faker::Job.title,
-      country: Faker::Address.country,
+      country: @country,
       salary: Faker::Number.between(from: 10_000, to: 100_000).to_f,
       email: 'test@example.com'
     )
@@ -186,7 +202,7 @@ class EmployeeTest < ActiveSupport::TestCase
     employee = Employee.new(
       full_name: Faker::Name.name,
       job_title: Faker::Job.title,
-      country: Faker::Address.country,
+      country: @country,
       salary: Faker::Number.between(from: 10_000, to: 100_000).to_f,
       email: 'invalid-email'
     )
@@ -195,17 +211,17 @@ class EmployeeTest < ActiveSupport::TestCase
   end
 
   test 'should require unique email' do
-    existing_employee = Employee.create!(
+    _existing_employee = Employee.create!(
       full_name: Faker::Name.name,
       job_title: Faker::Job.title,
-      country: Faker::Address.country,
+      country: @country,
       salary: Faker::Number.between(from: 10_000, to: 100_000).to_f,
       email: 'unique@example.com'
     )
     employee = Employee.new(
       full_name: Faker::Name.name,
       job_title: Faker::Job.title,
-      country: Faker::Address.country,
+      country: @country,
       salary: Faker::Number.between(from: 10_000, to: 100_000).to_f,
       email: 'UNIQUE@example.com' # case-insensitive
     )
@@ -218,7 +234,7 @@ class EmployeeTest < ActiveSupport::TestCase
     employee = Employee.new(
       full_name: '  John   Doe  ',
       job_title: Faker::Job.title,
-      country: Faker::Address.country,
+      country: @country,
       salary: Faker::Number.between(from: 10_000, to: 100_000).to_f
     )
     employee.valid?
@@ -229,11 +245,35 @@ class EmployeeTest < ActiveSupport::TestCase
     employee = Employee.new(
       full_name: Faker::Name.name,
       job_title: Faker::Job.title,
-      country: Faker::Address.country,
+      country: @country,
       salary: Faker::Number.between(from: 10_000, to: 100_000).to_f,
       email: 'TEST@EXAMPLE.COM'
     )
     employee.valid?
     assert_equal 'test@example.com', employee.email
+  end
+
+  # Country association tests
+  test 'should belong to a country' do
+    employee = Employee.create!(
+      full_name: 'Test Employee',
+      job_title: 'Developer',
+      country: @country,
+      salary: 50_000.0
+    )
+    assert_equal @country, employee.country
+    assert_equal 'India', employee.country.name
+  end
+
+  test 'should not delete country with associated employees' do
+    Employee.create!(
+      full_name: 'Test Employee',
+      job_title: 'Developer',
+      country: @country,
+      salary: 50_000.0
+    )
+    # dependent: :restrict_with_error adds an error and returns false instead of raising exception
+    assert_not @country.destroy
+    assert @country.errors[:base].any? { |msg| msg.include?('Cannot delete record') }
   end
 end
