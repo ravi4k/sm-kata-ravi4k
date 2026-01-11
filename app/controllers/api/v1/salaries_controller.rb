@@ -29,8 +29,8 @@ module Api
       end
       error code: 404, desc: 'Employee not found'
       def show
-        calculator = SalaryCalculator.new(@employee)
-        salary_data = calculator.calculate
+        calculator = SalaryCalculator.new
+        salary_data = calculator.calculate_employee_salary(@employee)
 
         render json: salary_data
       end

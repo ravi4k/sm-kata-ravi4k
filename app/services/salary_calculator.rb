@@ -1,21 +1,15 @@
 # Service class for calculating employee salary with deductions
 #
 # @example
-#   calculator = SalaryCalculator.new(employee)
-#   result = calculator.calculate
+#   calculator = SalaryCalculator.new
+#   result = calculator.calculate_employee_salary(employee)
 #   result[:net_salary] # => 90000.0
 #
 class SalaryCalculator
-  attr_reader :employee
-
-  # @param employee [Employee] The employee for salary calculation
-  def initialize(employee)
-    @employee = employee
-  end
-
   # Calculate the salary breakdown including deductions
+  # @param employee [Employee] The employee object for whom to calculate the salary
   # @return [Hash] A hash containing salary details
-  def calculate
+  def calculate_employee_salary(employee)
     gross_salary = employee.gross_salary.to_f
     raise ArgumentError, 'Gross salary must be a positive number' if gross_salary <= 0
 
