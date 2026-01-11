@@ -1,0 +1,93 @@
+require 'test_helper'
+
+class SalaryCalculatorTest < ActiveSupport::TestCase
+  setup do
+    @india = Country.create!(code: 'IN', name: 'India', tds_rate: 10.0)
+    @usa = Country.create!(code: 'US', name: 'United States', tds_rate: 12.0)
+    @uk = Country.create!(code: 'UK', name: 'United Kingdom', tds_rate: 0.0)
+  end
+
+  test 'should calculate salary for Indian employee with 10% TDS' do
+    employee = Employee.create!(
+      full_name: 'John Doe',
+      job_title: 'Software Engineer',
+      country: @india,
+      salary: 100_000.0
+    )
+
+    result = SalaryCalculator.new(employee).calculate
+
+    assert_equal 100_000.0, result[:gross_salary]
+    assert_equal 10_000.0, result[:tds_deduction]
+    assert_equal 90_000.0, result[:net_salary]
+    assert_equal 10.0, result[:tds_rate]
+    assert_equal 'India', result[:country]
+  end
+
+  test 'should calculate salary for US employee with 12% TDS' do
+    employee = Employee.create!(
+      full_name: 'Jane Smith',
+      job_title: 'Product Manager',
+      country: @usa,
+      salary: 150_000.0
+    )
+
+    result = SalaryCalculator.new(employee).calculate
+
+    assert_equal 150_000.0, result[:gross_salary]
+    assert_equal 18_000.0, result[:tds_deduction]
+    assert_equal 132_000.0, result[:net_salary]
+    assert_equal 12.0, result[:tds_rate]
+    assert_equal 'United States', result[:country]
+  end
+
+  test 'should calculate salary for UK employee with no TDS' do
+    employee = Employee.create!(
+      full_name: 'Bob Wilson',
+      job_title: 'Designer',
+      country: @uk,
+      salary: 80_000.0
+    )
+
+    result = SalaryCalculator.new(employee).calculate
+
+    assert_equal 80_000.0, result[:gross_salary]
+    assert_equal 0.0, result[:tds_deduction]
+    assert_equal 80_000.0, result[:net_salary]
+    assert_equal 0.0, result[:tds_rate]
+    assert_equal 'United Kingdom', result[:country]
+  end
+
+  test 'should handle decimal salaries correctly' do
+    employee = Employee.create!(
+      full_name: 'Alice Brown',
+      job_title: 'Analyst',
+      country: @india,
+      salary: 75_555.55
+    )
+
+    result = SalaryCalculator.new(employee).calculate
+
+    assert_in_delta 75_555.55, result[:gross_salary], 0.01
+    assert_in_delta 7_555.56, result[:tds_deduction], 0.01
+    assert_in_delta 67_999.99, result[:net_salary], 0.01
+  end
+
+  test 'should include employee details in result' do
+    employee = Employee.create!(
+      full_name: 'Test Employee',
+      job_title: 'Test Title',
+      country: @india,
+      salary: 50_000.0
+    )
+
+    result = SalaryCalculator.new(employee).calculate
+
+    assert_equal employee.employee_id, result[:employee_id]
+    assert_equal @india.name, result[:country]
+    assert_equal 50_000.0, result[:gross_salary]
+    assert_equal 5_000.0, result[:tds_deduction]
+    assert_equal 45_000.0, result[:net_salary]
+    assert_equal 10.0, result[:tds_rate]
+  end
+end
