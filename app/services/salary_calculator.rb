@@ -49,5 +49,9 @@ class SalaryCalculator
     if metrics.blank?
       raise ArgumentError, 'at least one metric must be specified'
     end
+
+    unless metrics.all? { |metric| SalaryConstants::Metrics::METRIC_TYPES.include?(metric) }
+      raise ArgumentError, "Invalid metrics parameter. Allowed values: #{SalaryConstants::Metrics::METRIC_TYPES.join(', ')}"
+    end
   end
 end
