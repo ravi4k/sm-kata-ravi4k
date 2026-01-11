@@ -6,6 +6,9 @@ require 'rails/all'
 # you've limited to :test, :development, or :production.
 Bundler.require(*Rails.groups)
 
+# Load middleware (must be loaded before application configuration)
+require_relative '../lib/middleware/api_key_authenticator'
+
 module IncubyteSmKataRavi4k
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
@@ -28,5 +31,10 @@ module IncubyteSmKataRavi4k
     # Middleware like session, flash, cookies can be added back manually.
     # Skip views, helpers and assets when generating a new resource.
     config.api_only = true
+
+    # API Key Authentication Middleware
+    # Validates X-Api-Key header for all API requests
+    # Set API_KEY environment variable or use Rails credentials
+    config.middleware.use Middleware::ApiKeyAuthenticator
   end
 end
