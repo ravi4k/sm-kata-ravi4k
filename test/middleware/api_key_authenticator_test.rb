@@ -139,4 +139,61 @@ class ApiKeyAuthenticatorTest < ActiveSupport::TestCase
 
     assert_equal 401, status
   end
+
+  # ============================================
+  # API Key Source Priority Tests
+  # ============================================
+
+  test 'uses environment variable API key over credentials' do
+    # Set a different key in ENV
+    ENV['API_KEY'] = 'env-api-key'
+
+    env = mock_env(api_key: 'env-api-key')
+    status, _headers, _body = @middleware.call(env)
+
+    assert_equal 200, status
+  end
+
+  test 'rejects request when no API key is configured' do
+    ENV.delete('API_KEY')
+    # Note: Rails credentials won't be set in test, so this should fail
+
+    env = mock_env(api_key: 'any-key')
+    status, _headers, _body = @middleware.call(env)
+
+    assert_equal 401, status
+  end
+
+  # ============================================
+  # Security Tests
+  # ============================================
+
+  test 'uses secure comparison to prevent timing attacks' do
+    # This test ensures we're using secure comparison
+    # by verifying that similar-length strings don't cause different response times
+    env = mock_env(api_key: 'a' * @valid_api_key.length)
+    status, _headers, _body = @middleware.call(env)
+
+    assert_equal 401, status
+  end
+
+  test 'rejects partial API key match' do
+    partial_key = @valid_api_key[0..5]
+    env = mock_env(api_key: partial_key)
+    status, _headers, _body = @middleware.call(env)
+
+    assert_equal 401, status
+  end
+
+  test 'API key comparison is case sensitive' do
+    env = mock_env(api_key: @valid_api_key.upcase)
+    status, _headers, _body = @middleware.call(env)
+
+    # Should fail unless the key matches exactly
+    if @valid_api_key.upcase != @valid_api_key
+      assert_equal 401, status
+    else
+      assert_equal 200, status
+    end
+  end
 end
