@@ -95,4 +95,34 @@ class SalaryCalculatorTest < ActiveSupport::TestCase
     assert_equal 45_000.0, result[:net_salary]
     assert_equal 10.0, result[:tds_rate]
   end
+
+  # ============================================================
+  # Tests for calculate_metrics
+  # ============================================================
+
+  class CalculateMetricsTest < ActiveSupport::TestCase
+    setup do
+      @calculator = SalaryCalculator.new
+      @india = Country.create!(code: 'IN', name: 'India', tds_rate: 10.0)
+      @usa = Country.create!(code: 'US', name: 'United States', tds_rate: 12.0)
+
+      # Create employees for India
+      Employee.create!(full_name: 'John Doe', job_title: 'Software Engineer', country: @india, salary: 100_000.0)
+      Employee.create!(full_name: 'Jane Smith', job_title: 'Software Engineer', country: @india, salary: 120_000.0)
+      Employee.create!(full_name: 'Alice Brown', job_title: 'Product Manager', country: @india, salary: 80_000.0)
+
+      # Create employees for USA
+      Employee.create!(full_name: 'Bob Wilson', job_title: 'Software Engineer', country: @usa, salary: 150_000.0)
+      Employee.create!(full_name: 'Charlie Davis', job_title: 'Designer', country: @usa, salary: 90_000.0)
+    end
+
+    # Validation error tests
+    test 'should raise error for invalid filter_by parameter' do
+      error = assert_raises(ArgumentError) do
+        @calculator.calculate_metrics(filter_by: 'invalid', filter_value: 'test', metrics: ['avg'])
+      end
+
+      assert_match(/Invalid filter_by parameter/, error.message)
+    end
+  end
 end
