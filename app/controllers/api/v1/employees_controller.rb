@@ -1,6 +1,8 @@
 module Api
   module V1
     class EmployeesController < ApplicationController
+      before_action :set_employee, only: [:show]
+
       # Pagination defaults
       DEFAULT_PAGE = 1
       DEFAULT_PER_PAGE = 25
@@ -18,6 +20,7 @@ module Api
       end
 
       def show
+        render json: @employee, serializer: EmployeeSerializer
       end
 
       def create
@@ -78,6 +81,12 @@ module Api
 
       def count_total_employees
         filter_employees(Employee.all).count
+      end
+
+      def set_employee
+        @employee = Employee.find_by!(employee_id: params[:employee_id])
+      rescue ActiveRecord::RecordNotFound
+        render json: { error: 'Employee not found' }, status: :not_found
       end
     end
   end

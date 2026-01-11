@@ -47,6 +47,32 @@ module Api
         assert meta.key?('total_count')
         assert meta.key?('total_pages')
       end
+
+      # SHOW tests
+      test 'should show employee' do
+        get api_v1_employee_url(@employee)
+        assert_response :success
+      end
+
+      test 'show should return json' do
+        get api_v1_employee_url(@employee)
+        assert_equal 'application/json; charset=utf-8', @response.content_type
+      end
+
+      test 'show should return employee details' do
+        get api_v1_employee_url(@employee)
+        json_response = JSON.parse(@response.body)
+        assert_equal @employee.employee_id, json_response['employee_id']
+        assert_equal @employee.full_name, json_response['full_name']
+        assert_equal @employee.job_title, json_response['job_title']
+        assert_equal @employee.country, json_response['country']
+        assert_equal @employee.salary.to_s, json_response['salary']
+      end
+
+      test 'show should return not found for non-existent employee' do
+        get api_v1_employee_url(employee_id: 'non-existent-id')
+        assert_response :not_found
+      end
     end
   end
 end
