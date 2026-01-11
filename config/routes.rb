@@ -12,7 +12,9 @@ Rails.application.routes.draw do
   namespace :api do
     # Defines all the version 1 routes
     namespace :v1 do
-      resources :employees, param: :employee_id
+      resources :employees, param: :employee_id do
+        get :salary, controller: :salaries, action: :show, on: :member
+      end
     end
   end
 end

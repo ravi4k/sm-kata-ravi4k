@@ -1,0 +1,12 @@
+class CountryConstants
+  MIN_CODE_LENGTH = 2
+  MAX_CODE_LENGTH = 3
+
+  MIN_NAME_LENGTH = 2
+  MAX_NAME_LENGTH = 100
+
+  MIN_TDS_RATE = 0
+  MAX_TDS_RATE = 100
+
+  CODE_REGEX = /\A[A-Z]{2,3}\z/
+end

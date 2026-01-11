@@ -1,6 +1,7 @@
 module Api
   module V1
     class EmployeesController < ApplicationController
+      before_action :verify_and_set_country, only: [:create, :update]
       before_action :set_employee, only: [:show, :update, :destroy]
 
       # Pagination defaults
@@ -19,7 +20,7 @@ module Api
         param :employee, Hash, desc: 'Employee attributes', required: true do
           param :full_name, String, desc: 'Full name of the employee (2-100 characters, letters only)', required: true
           param :job_title, String, desc: 'Job title of the employee (2-100 characters)', required: true
-          param :country, String, desc: 'Country of the employee (2-100 characters)', required: true
+          param :country_code, String, desc: 'Country code (e.g., "IN", "US", "UK")', required: true
           param :salary, :decimal, desc: 'Salary of the employee (must be positive, max 100 million)', required: true
           param :email, String, desc: 'Email address of the employee (optional, must be unique)', required: false
         end
@@ -43,7 +44,7 @@ module Api
         property :meta, Hash, desc: 'Pagination metadata'
       end
       def index
-        @employees = filter_employees(Employee.all)
+        @employees = filter_employees(Employee.includes(:country))
         @employees = sort_employees(@employees)
         @employees = paginate(@employees)
 
@@ -127,10 +128,22 @@ module Api
 
       private
 
+      def set_employee
+        @employee = Employee.includes(:country).find_by!(employee_id: params[:employee_id])
+      rescue ActiveRecord::RecordNotFound
+        render json: { error: 'Employee not found' }, status: :not_found
+      end
+
+      def employee_params
+        params.require(:employee).permit(:employee_id, :full_name, :job_title, :country_id, :salary, :email)
+      end
+
       def filter_employees(employees)
-        employees = employees.where(country: params[:filters][:country]) if params.dig(:filters, :country).present?
+        if params.dig(:filters, :country).present?
+          employees = employees.joins(:country).where(countries: { name: params[:filters][:country] })
+        end
         employees = employees.where(job_title: params[:filters][:job_title]) if params.dig(:filters, :job_title).present?
-        employees = employees.where('full_name ILIKE ?', "%#{params[:filters][:name]}%") if params.dig(:filters, :name).present?
+        employees = employees.where('full_name LIKE ?', "%#{params[:filters][:name]}%") if params.dig(:filters, :name).present?
         employees = employees.where('salary >= ?', params[:filters][:min_salary]) if params.dig(:filters, :min_salary).present?
         employees = employees.where('salary <= ?', params[:filters][:max_salary]) if params.dig(:filters, :max_salary).present?
         employees
@@ -176,14 +189,17 @@ module Api
         filter_employees(Employee.all).count
       end
 
-      def set_employee
-        @employee = Employee.find_by!(employee_id: params[:employee_id])
-      rescue ActiveRecord::RecordNotFound
-        render json: { error: 'Employee not found' }, status: :not_found
-      end
+      def verify_and_set_country
+        country_code = params.dig(:employee, :country_code)
+        return if country_code.blank?
 
-      def employee_params
-        params.require(:employee).permit(:employee_id, :full_name, :job_title, :country, :salary, :email)
+        country = Country.find_by(code: country_code)
+        if country.blank?
+          render json: { error: 'Invalid country code' }, status: :bad_request
+        else
+          params[:employee][:country_id] = country.id
+          params[:employee].delete(:country_code)
+        end
       end
     end
   end

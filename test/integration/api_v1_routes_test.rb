@@ -20,4 +20,11 @@ class ApiV1RoutesTest < ActionDispatch::IntegrationTest
   test 'should route to employee destroy' do
     assert_routing({ method: 'delete', path: '/api/v1/employees/1' }, { controller: 'api/v1/employees', action: 'destroy', employee_id: '1' })
   end
+
+  test 'should route to employee salary' do
+    assert_routing(
+      { method: 'get', path: '/api/v1/employees/abc-123/salary' },
+      { controller: 'api/v1/salaries', action: 'show', employee_id: 'abc-123' }
+    )
+  end
 end
