@@ -1,0 +1,897 @@
+{
+	"info": {
+		"_postman_id": "incubyte-salary-api-collection",
+		"name": "Incubyte Salary Management API",
+		"description": "API collection for the Incubyte Salary Management application. This collection includes all endpoints for managing employees and calculating salaries with country-specific tax deductions.\n\n## Setup\n\n1. Set the `base_url` variable to your API server (default: http://localhost:3000)\n2. Set the `api_key` variable to your API key for authentication\n3. Run the \"Create Employee\" request first to get an employee_id for other requests\n\n## Authentication\n\nAll API endpoints require authentication via the `X-Api-Key` header. The collection is pre-configured to include this header using the `api_key` variable.\n\n## Features\n\n- Employee CRUD operations\n- Salary calculation with TDS deductions\n- Salary metrics (min, max, avg) by country or job title",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "apikey",
+		"apikey": [
+			{
+				"key": "key",
+				"value": "X-Api-Key",
+				"type": "string"
+			},
+			{
+				"key": "value",
+				"value": "{{api_key}}",
+				"type": "string"
+			},
+			{
+				"key": "in",
+				"value": "header",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:3000",
+			"type": "string"
+		},
+		{
+			"key": "api_key",
+			"value": "your-api-key-here",
+			"type": "string",
+			"description": "API key for authentication. Set this to your actual API key."
+		},
+		{
+			"key": "employee_id",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "Employees",
+			"description": "CRUD operations for employee management",
+			"item": [
+				{
+					"name": "List All Employees",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/employees",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "employees"]
+						},
+						"description": "Retrieves a paginated list of all employees."
+					},
+					"response": []
+				},
+				{
+					"name": "List Employees - With Pagination",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/employees?page=1&per_page=10",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "employees"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1",
+									"description": "Page number"
+								},
+								{
+									"key": "per_page",
+									"value": "10",
+									"description": "Items per page (max 100)"
+								}
+							]
+						},
+						"description": "Retrieves a paginated list of employees with custom page size."
+					},
+					"response": []
+				},
+				{
+					"name": "List Employees - Filter by Country",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/employees?filters[country]=India",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "employees"],
+							"query": [
+								{
+									"key": "filters[country]",
+									"value": "India",
+									"description": "Filter by country name"
+								}
+							]
+						},
+						"description": "Retrieves employees filtered by country name."
+					},
+					"response": []
+				},
+				{
+					"name": "List Employees - Filter by Job Title",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/employees?filters[job_title]=Software Engineer",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "employees"],
+							"query": [
+								{
+									"key": "filters[job_title]",
+									"value": "Software Engineer",
+									"description": "Filter by job title"
+								}
+							]
+						},
+						"description": "Retrieves employees filtered by job title."
+					},
+					"response": []
+				},
+				{
+					"name": "List Employees - Filter by Salary Range",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/employees?filters[min_salary]=50000&filters[max_salary]=150000",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "employees"],
+							"query": [
+								{
+									"key": "filters[min_salary]",
+									"value": "50000",
+									"description": "Minimum salary"
+								},
+								{
+									"key": "filters[max_salary]",
+									"value": "150000",
+									"description": "Maximum salary"
+								}
+							]
+						},
+						"description": "Retrieves employees with salary within the specified range."
+					},
+					"response": []
+				},
+				{
+					"name": "List Employees - Search by Name",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/employees?filters[name]=John",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "employees"],
+							"query": [
+								{
+									"key": "filters[name]",
+									"value": "John",
+									"description": "Partial name search"
+								}
+							]
+						},
+						"description": "Search employees by partial name match."
+					},
+					"response": []
+				},
+				{
+					"name": "List Employees - Sort by Salary",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/employees?sort=salary&order=desc",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "employees"],
+							"query": [
+								{
+									"key": "sort",
+									"value": "salary",
+									"description": "Sort field: name, salary, created_at"
+								},
+								{
+									"key": "order",
+									"value": "desc",
+									"description": "Sort order: asc or desc"
+								}
+							]
+						},
+						"description": "Retrieves employees sorted by salary in descending order."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Employee by ID",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/employees/{{employee_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "employees", "{{employee_id}}"]
+						},
+						"description": "Retrieves details of a specific employee by their UUID."
+					},
+					"response": []
+				},
+				{
+					"name": "Create Employee - India",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.employee_id) {",
+									"    pm.collectionVariables.set('employee_id', jsonData.employee_id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"employee\": {\n        \"full_name\": \"John Doe\",\n        \"job_title\": \"Software Engineer\",\n        \"country_code\": \"IN\",\n        \"salary\": 100000.00,\n        \"email\": \"john.doe@example.com\"\n    }\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/employees",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "employees"]
+						},
+						"description": "Creates a new employee in India (10% TDS). The employee_id from the response is automatically saved for use in other requests."
+					},
+					"response": []
+				},
+				{
+					"name": "Create Employee - USA",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"employee\": {\n        \"full_name\": \"Jane Smith\",\n        \"job_title\": \"Product Manager\",\n        \"country_code\": \"US\",\n        \"salary\": 150000.00,\n        \"email\": \"jane.smith@example.com\"\n    }\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/employees",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "employees"]
+						},
+						"description": "Creates a new employee in United States (12% TDS)."
+					},
+					"response": []
+				},
+				{
+					"name": "Create Employee - UK (No TDS)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"employee\": {\n        \"full_name\": \"Bob Wilson\",\n        \"job_title\": \"Designer\",\n        \"country_code\": \"UK\",\n        \"salary\": 80000.00,\n        \"email\": \"bob.wilson@example.com\"\n    }\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/employees",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "employees"]
+						},
+						"description": "Creates a new employee in UK (0% TDS - no deductions)."
+					},
+					"response": []
+				},
+				{
+					"name": "Create Employee - Without Email",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"employee\": {\n        \"full_name\": \"Alice Brown\",\n        \"job_title\": \"Data Analyst\",\n        \"country_code\": \"IN\",\n        \"salary\": 75000.00\n    }\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/employees",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "employees"]
+						},
+						"description": "Creates a new employee without an email (email is optional)."
+					},
+					"response": []
+				},
+				{
+					"name": "Create Employee - Invalid (Missing Fields)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"employee\": {\n        \"full_name\": \"\",\n        \"job_title\": \"\",\n        \"country_code\": \"IN\",\n        \"salary\": -1000\n    }\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/employees",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "employees"]
+						},
+						"description": "Example of validation errors - empty name, empty job title, and negative salary."
+					},
+					"response": []
+				},
+				{
+					"name": "Create Employee - Invalid Country Code",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"employee\": {\n        \"full_name\": \"Test User\",\n        \"job_title\": \"Developer\",\n        \"country_code\": \"INVALID\",\n        \"salary\": 50000\n    }\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/employees",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "employees"]
+						},
+						"description": "Example of invalid country code error."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Employee",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"employee\": {\n        \"full_name\": \"John Doe Updated\",\n        \"salary\": 120000.00\n    }\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/employees/{{employee_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "employees", "{{employee_id}}"]
+						},
+						"description": "Updates an existing employee's name and salary."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Employee - Change Country",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"employee\": {\n        \"country_code\": \"US\"\n    }\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/employees/{{employee_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "employees", "{{employee_id}}"]
+						},
+						"description": "Changes an employee's country (which affects TDS rate)."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Employee",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/employees/{{employee_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "employees", "{{employee_id}}"]
+						},
+						"description": "Deletes an employee. Returns 204 No Content on success."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Salary Calculation",
+			"description": "Calculate net salary with TDS deductions",
+			"item": [
+				{
+					"name": "Calculate Salary for Employee",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/employees/{{employee_id}}/salary",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "employees", "{{employee_id}}", "salary"]
+						},
+						"description": "Calculates the net salary for an employee based on their country's TDS rate.\n\nTDS Rates:\n- India: 10%\n- United States: 12%\n- All others: 0%"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Salary Metrics",
+			"description": "Aggregate salary statistics filtered by country or job title",
+			"item": [
+				{
+					"name": "Get Metrics by Country - All Metrics",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/salaries/metrics?filter_by=country&filter_value=IN&metrics[]=avg&metrics[]=min&metrics[]=max&metrics[]=count",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "salaries", "metrics"],
+							"query": [
+								{
+									"key": "filter_by",
+									"value": "country",
+									"description": "Filter type: country or job_title"
+								},
+								{
+									"key": "filter_value",
+									"value": "IN",
+									"description": "Country code (e.g., IN, US, UK)"
+								},
+								{
+									"key": "metrics[]",
+									"value": "avg",
+									"description": "Average salary"
+								},
+								{
+									"key": "metrics[]",
+									"value": "min",
+									"description": "Minimum salary"
+								},
+								{
+									"key": "metrics[]",
+									"value": "max",
+									"description": "Maximum salary"
+								},
+								{
+									"key": "metrics[]",
+									"value": "count",
+									"description": "Employee count"
+								}
+							]
+						},
+						"description": "Get all salary metrics (avg, min, max, count) for employees in India."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Metrics by Country - Average Only",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/salaries/metrics?filter_by=country&filter_value=US&metrics[]=avg",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "salaries", "metrics"],
+							"query": [
+								{
+									"key": "filter_by",
+									"value": "country"
+								},
+								{
+									"key": "filter_value",
+									"value": "US",
+									"description": "United States"
+								},
+								{
+									"key": "metrics[]",
+									"value": "avg"
+								}
+							]
+						},
+						"description": "Get only the average salary for employees in United States."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Metrics by Job Title - All Metrics",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/salaries/metrics?filter_by=job_title&filter_value=Software Engineer&metrics[]=avg&metrics[]=min&metrics[]=max&metrics[]=count",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "salaries", "metrics"],
+							"query": [
+								{
+									"key": "filter_by",
+									"value": "job_title"
+								},
+								{
+									"key": "filter_value",
+									"value": "Software Engineer"
+								},
+								{
+									"key": "metrics[]",
+									"value": "avg"
+								},
+								{
+									"key": "metrics[]",
+									"value": "min"
+								},
+								{
+									"key": "metrics[]",
+									"value": "max"
+								},
+								{
+									"key": "metrics[]",
+									"value": "count"
+								}
+							]
+						},
+						"description": "Get all salary metrics for Software Engineers across all countries."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Metrics by Job Title - Min and Max",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/salaries/metrics?filter_by=job_title&filter_value=Product Manager&metrics[]=min&metrics[]=max",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "salaries", "metrics"],
+							"query": [
+								{
+									"key": "filter_by",
+									"value": "job_title"
+								},
+								{
+									"key": "filter_value",
+									"value": "Product Manager"
+								},
+								{
+									"key": "metrics[]",
+									"value": "min"
+								},
+								{
+									"key": "metrics[]",
+									"value": "max"
+								}
+							]
+						},
+						"description": "Get min and max salary for Product Managers."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Metrics - Invalid Filter",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/salaries/metrics?filter_by=invalid&filter_value=test&metrics[]=avg",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "salaries", "metrics"],
+							"query": [
+								{
+									"key": "filter_by",
+									"value": "invalid",
+									"description": "Invalid filter type"
+								},
+								{
+									"key": "filter_value",
+									"value": "test"
+								},
+								{
+									"key": "metrics[]",
+									"value": "avg"
+								}
+							]
+						},
+						"description": "Example of error response for invalid filter_by parameter."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Metrics - Invalid Country Code",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/salaries/metrics?filter_by=country&filter_value=INVALID&metrics[]=avg",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "salaries", "metrics"],
+							"query": [
+								{
+									"key": "filter_by",
+									"value": "country"
+								},
+								{
+									"key": "filter_value",
+									"value": "INVALID",
+									"description": "Non-existent country code"
+								},
+								{
+									"key": "metrics[]",
+									"value": "avg"
+								}
+							]
+						},
+						"description": "Example of error response for invalid country code."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Health Check",
+			"description": "Application health monitoring",
+			"item": [
+				{
+					"name": "Health Check",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/up",
+							"host": ["{{base_url}}"],
+							"path": ["up"]
+						},
+						"description": "Returns 200 if the application is healthy, 500 otherwise. This endpoint does NOT require authentication."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Authentication",
+			"description": "API key authentication examples",
+			"item": [
+				{
+					"name": "Test Unauthorized Request",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/employees",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "employees"]
+						},
+						"description": "Example of an unauthorized request without API key. Expected response: 401 Unauthorized."
+					},
+					"response": []
+				},
+				{
+					"name": "Test Invalid API Key",
+					"request": {
+						"auth": {
+							"type": "apikey",
+							"apikey": [
+								{
+									"key": "key",
+									"value": "X-Api-Key",
+									"type": "string"
+								},
+								{
+									"key": "value",
+									"value": "invalid-api-key",
+									"type": "string"
+								},
+								{
+									"key": "in",
+									"value": "header",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/employees",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "employees"]
+						},
+						"description": "Example of a request with an invalid API key. Expected response: 401 Unauthorized."
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}
