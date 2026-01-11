@@ -23,11 +23,36 @@ class ApiKeyAuthenticatorTest < ActiveSupport::TestCase
   end
 
   # ============================================
+  # Valid API Key Tests
+  # ============================================
+
+  test 'allows request with valid API key' do
+    env = mock_env(api_key: @valid_api_key)
+    status, _headers, _body = @middleware.call(env)
+
+    assert_equal 200, status
+  end
+
+  test 'passes through to app when API key is valid' do
+    env = mock_env(api_key: @valid_api_key)
+    _status, _headers, body = @middleware.call(env)
+
+    assert_equal '{"status":"ok"}', body.first
+  end
+
+  # ============================================
   # Invalid/Missing API Key Tests
   # ============================================
 
   test 'rejects request without API key header' do
     env = mock_env
+    status, _headers, _body = @middleware.call(env)
+
+    assert_equal 401, status
+  end
+
+  test 'rejects request with invalid API key' do
+    env = mock_env(api_key: 'invalid-key')
     status, _headers, _body = @middleware.call(env)
 
     assert_equal 401, status
