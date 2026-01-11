@@ -1,7 +1,7 @@
 module Api
   module V1
     class EmployeesController < ApplicationController
-      before_action :set_employee, only: [:show, :update]
+      before_action :set_employee, only: [:show, :update, :destroy]
 
       # Pagination defaults
       DEFAULT_PAGE = 1
@@ -42,6 +42,8 @@ module Api
       end
 
       def destroy
+        @employee.destroy
+        head :no_content
       end
 
       private

@@ -148,6 +148,19 @@ module Api
         patch api_v1_employee_url(employee_id: 'non-existent-id'), params: { employee: { full_name: Faker::Name.name } }
         assert_response :not_found
       end
+
+      # DESTROY tests
+      test 'should destroy employee' do
+        assert_difference('Employee.count', -1) do
+          delete api_v1_employee_url(@employee)
+        end
+        assert_response :no_content
+      end
+
+      test 'destroy should return not found for non-existent employee' do
+        delete api_v1_employee_url(employee_id: 'non-existent-id')
+        assert_response :not_found
+      end
     end
   end
 end
