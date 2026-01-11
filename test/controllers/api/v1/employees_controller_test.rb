@@ -48,6 +48,52 @@ module Api
         assert meta.key?('total_pages')
       end
 
+      test 'index should support pagination parameters' do
+        5.times { Employee.create!(@valid_attributes) }
+
+        get api_v1_employees_url, params: { page: 1, per_page: 2 }
+        json_response = JSON.parse(@response.body)
+        assert_equal 2, json_response['employees'].length
+        assert_equal 1, json_response['meta']['current_page']
+        assert_equal 2, json_response['meta']['per_page']
+      end
+
+      test 'index should filter by country' do
+        Employee.create!(@valid_attributes.merge(country: 'TestCountry'))
+        get api_v1_employees_url, params: { filters: { country: 'TestCountry' } }
+        json_response = JSON.parse(@response.body)
+        json_response['employees'].each do |emp|
+          assert_equal 'TestCountry', emp['country']
+        end
+      end
+
+      test 'index should filter by name' do
+        Employee.create!(@valid_attributes.merge(full_name: 'SearchableName Person'))
+        get api_v1_employees_url, params: { filters: { full_name: 'SearchableName Person' } }
+        json_response = JSON.parse(@response.body)
+        assert json_response['employees'].any? { |emp| emp['full_name'].include?('SearchableName') }
+      end
+
+      test 'index should filter by salary range' do
+        Employee.create!(@valid_attributes.merge(salary: 75_000))
+        get api_v1_employees_url, params: { filters: { min_salary: 70_000, max_salary: 80_000 } }
+        json_response = JSON.parse(@response.body)
+        json_response['employees'].each do |emp|
+          salary = emp['salary'].to_f
+          assert salary >= 70_000 && salary <= 80_000
+        end
+      end
+
+      test 'index should support sorting by name' do
+        get api_v1_employees_url, params: { sort: 'name', order: 'asc' }
+        assert_response :success
+      end
+
+      test 'index should support sorting by salary' do
+        get api_v1_employees_url, params: { sort: 'salary', order: 'desc' }
+        assert_response :success
+      end
+
       # SHOW tests
       test 'should show employee' do
         get api_v1_employee_url(@employee)
@@ -116,6 +162,62 @@ module Api
         assert json_response.key?('errors')
       end
 
+      test 'should not create employee without full_name' do
+        invalid_attrs = @valid_attributes.merge(full_name: '')
+        assert_no_difference('Employee.count') do
+          post api_v1_employees_url, params: { employee: invalid_attrs }
+        end
+        assert_response :unprocessable_entity
+      end
+
+      test 'should not create employee without job_title' do
+        invalid_attrs = @valid_attributes.merge(job_title: '')
+        assert_no_difference('Employee.count') do
+          post api_v1_employees_url, params: { employee: invalid_attrs }
+        end
+        assert_response :unprocessable_entity
+      end
+
+      test 'should not create employee without country' do
+        invalid_attrs = @valid_attributes.merge(country: '')
+        assert_no_difference('Employee.count') do
+          post api_v1_employees_url, params: { employee: invalid_attrs }
+        end
+        assert_response :unprocessable_entity
+      end
+
+      test 'should not create employee without salary' do
+        invalid_attrs = @valid_attributes.merge(salary: nil)
+        assert_no_difference('Employee.count') do
+          post api_v1_employees_url, params: { employee: invalid_attrs }
+        end
+        assert_response :unprocessable_entity
+      end
+
+      test 'should not create employee with non-positive salary' do
+        invalid_attrs = @valid_attributes.merge(salary: 0)
+        assert_no_difference('Employee.count') do
+          post api_v1_employees_url, params: { employee: invalid_attrs }
+        end
+        assert_response :unprocessable_entity
+      end
+
+      test 'should not create employee with negative salary' do
+        invalid_attrs = @valid_attributes.merge(salary: -1000)
+        assert_no_difference('Employee.count') do
+          post api_v1_employees_url, params: { employee: invalid_attrs }
+        end
+        assert_response :unprocessable_entity
+      end
+
+      test 'should not create employee with duplicate employee_id' do
+        invalid_attrs = @valid_attributes.merge(employee_id: @employee.employee_id)
+        assert_no_difference('Employee.count') do
+          post api_v1_employees_url, params: { employee: invalid_attrs }
+        end
+        assert_response :unprocessable_entity
+      end
+
       # UPDATE tests
       test 'should update employee with valid attributes' do
         new_name = Faker::Name.name
@@ -144,6 +246,12 @@ module Api
         assert_not_equal '', @employee.full_name
       end
 
+      test 'update with invalid attributes should return errors' do
+        patch api_v1_employee_url(@employee), params: { employee: { full_name: '' } }
+        json_response = JSON.parse(@response.body)
+        assert json_response.key?('errors')
+      end
+
       test 'update should return not found for non-existent employee' do
         patch api_v1_employee_url(employee_id: 'non-existent-id'), params: { employee: { full_name: Faker::Name.name } }
         assert_response :not_found
@@ -160,6 +268,55 @@ module Api
       test 'destroy should return not found for non-existent employee' do
         delete api_v1_employee_url(employee_id: 'non-existent-id')
         assert_response :not_found
+      end
+
+      # Email tests
+      test 'should create employee with email' do
+        attrs_with_email = @valid_attributes.merge(email: 'test@example.com')
+        post api_v1_employees_url, params: { employee: attrs_with_email }
+        assert_response :created
+        json_response = JSON.parse(@response.body)
+        assert_equal 'test@example.com', json_response['email']
+      end
+
+      test 'should not create employee with invalid email' do
+        attrs_with_invalid_email = @valid_attributes.merge(email: 'invalid-email')
+        post api_v1_employees_url, params: { employee: attrs_with_invalid_email }
+        assert_response :unprocessable_entity
+      end
+
+      test 'should update employee email' do
+        patch api_v1_employee_url(@employee), params: { employee: { email: 'updated@example.com' } }
+        assert_response :success
+        @employee.reload
+        assert_equal 'updated@example.com', @employee.email
+      end
+
+      # Validation boundary tests
+      test 'should not create employee with name too short' do
+        attrs = @valid_attributes.merge(full_name: 'A')
+        post api_v1_employees_url, params: { employee: attrs }
+        assert_response :unprocessable_entity
+      end
+
+      test 'should not create employee with name too long' do
+        attrs = @valid_attributes.merge(full_name: 'A' * 101)
+        post api_v1_employees_url, params: { employee: attrs }
+        assert_response :unprocessable_entity
+      end
+
+      test 'should not create employee with salary exceeding maximum' do
+        attrs = @valid_attributes.merge(salary: 100_000_001)
+        post api_v1_employees_url, params: { employee: attrs }
+        assert_response :unprocessable_entity
+      end
+
+      # Response format tests
+      test 'should return timestamps in response' do
+        get api_v1_employee_url(@employee)
+        json_response = JSON.parse(@response.body)
+        assert json_response.key?('created_at')
+        assert json_response.key?('updated_at')
       end
     end
   end

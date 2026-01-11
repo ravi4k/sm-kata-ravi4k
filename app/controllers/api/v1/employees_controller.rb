@@ -8,6 +8,40 @@ module Api
       DEFAULT_PER_PAGE = 25
       MAX_PER_PAGE = 100
 
+      resource_description do
+        short 'Employees'
+        description 'API for managing employees'
+        formats ['json']
+        api_version 'v1'
+      end
+
+      def_param_group :employee do
+        param :employee, Hash, desc: 'Employee attributes', required: true do
+          param :full_name, String, desc: 'Full name of the employee (2-100 characters, letters only)', required: true
+          param :job_title, String, desc: 'Job title of the employee (2-100 characters)', required: true
+          param :country, String, desc: 'Country of the employee (2-100 characters)', required: true
+          param :salary, :decimal, desc: 'Salary of the employee (must be positive, max 100 million)', required: true
+          param :email, String, desc: 'Email address of the employee (optional, must be unique)', required: false
+        end
+      end
+
+      api :GET, '/v1/employees', 'List all employees'
+      description 'Returns a paginated list of employees with optional filtering'
+      param :page, :number, desc: 'Page number (default: 1)', required: false
+      param :per_page, :number, desc: "Items per page (default: #{DEFAULT_PER_PAGE}, max: #{MAX_PER_PAGE})", required: false
+      param :filters, Hash, desc: 'Filtering options', required: false do
+        param :country, String, desc: 'Filter by country', required: false
+        param :job_title, String, desc: 'Filter by job title', required: false
+        param :name, String, desc: 'Search by name (partial match)', required: false
+        param :min_salary, :decimal, desc: 'Minimum salary filter', required: false
+        param :max_salary, :decimal, desc: 'Maximum salary filter', required: false
+      end
+      param :sort, ['name', 'salary', 'created_at'], desc: 'Sort by field (name, salary, created_at)', required: false
+      param :order, ['asc', 'desc'], desc: 'Sort order (asc or desc)', required: false
+      returns code: 200, desc: 'List of employees with pagination metadata' do
+        property :employees, Array, desc: 'Array of employee objects'
+        property :meta, Hash, desc: 'Pagination metadata'
+      end
       def index
         @employees = filter_employees(Employee.all)
         @employees = sort_employees(@employees)
@@ -19,10 +53,35 @@ module Api
         }
       end
 
+      api :GET, '/v1/employees/:id', 'Show an employee'
+      description 'Returns details of a specific employee'
+      param :id, String, desc: 'Employee ID (UUID)', required: true
+      returns code: 200, desc: 'Employee details' do
+        property :employee_id, String, desc: 'Unique employee identifier'
+        property :full_name, String, desc: 'Full name of the employee'
+        property :job_title, String, desc: 'Job title of the employee'
+        property :country, String, desc: 'Country of the employee'
+        property :salary, :decimal, desc: 'Salary of the employee'
+        property :email, String, desc: 'Email address of the employee'
+      end
+      error code: 404, desc: 'Employee not found'
       def show
         render json: @employee, serializer: EmployeeSerializer
       end
 
+      api :POST, '/v1/employees', 'Create a new employee'
+      description 'Creates a new employee with the provided attributes'
+      param_group :employee
+      returns code: 201, desc: 'Employee created successfully' do
+        property :employee_id, String, desc: 'Unique employee identifier'
+        property :full_name, String, desc: 'Full name of the employee'
+        property :job_title, String, desc: 'Job title of the employee'
+        property :country, String, desc: 'Country of the employee'
+        property :salary, :decimal, desc: 'Salary of the employee'
+        property :email, String, desc: 'Email address of the employee'
+      end
+      error code: 422, desc: 'Validation errors'
+      error code: 400, desc: 'Bad request - missing parameters'
       def create
         @employee = Employee.new(employee_params)
 
@@ -33,6 +92,21 @@ module Api
         end
       end
 
+      api :PATCH, '/v1/employees/:id', 'Update an employee'
+      api :PUT, '/v1/employees/:id', 'Update an employee'
+      description 'Updates an existing employee with the provided attributes'
+      param :employee_id, String, desc: 'Employee ID (UUID)', required: true
+      param_group :employee
+      returns code: 200, desc: 'Employee updated successfully' do
+        property :employee_id, String, desc: 'Unique employee identifier'
+        property :full_name, String, desc: 'Full name of the employee'
+        property :job_title, String, desc: 'Job title of the employee'
+        property :country, String, desc: 'Country of the employee'
+        property :salary, :decimal, desc: 'Salary of the employee'
+        property :email, String, desc: 'Email address of the employee'
+      end
+      error code: 404, desc: 'Employee not found'
+      error code: 422, desc: 'Validation errors'
       def update
         if @employee.update(employee_params)
           render json: @employee, serializer: EmployeeSerializer
@@ -41,6 +115,11 @@ module Api
         end
       end
 
+      api :DELETE, '/v1/employees/:id', 'Delete an employee'
+      description 'Deletes an employee from the system'
+      param :employee_id, String, desc: 'Employee ID (UUID)', required: true
+      returns code: 204, desc: 'Employee deleted successfully (no content)'
+      error code: 404, desc: 'Employee not found'
       def destroy
         @employee.destroy
         head :no_content
