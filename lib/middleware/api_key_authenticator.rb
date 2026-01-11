@@ -13,14 +13,30 @@ module Middleware
       # Validate API key
       api_key = env[HEADER_NAME]
 
-      if api_key.nil? || api_key.empty?
-        unauthorized_response
-      else
+      if valid_api_key?(api_key)
         @app.call(env)
+      else
+        unauthorized_response
       end
     end
 
     private
+
+    def valid_api_key?(api_key)
+      return false if api_key.nil? || api_key.empty?
+
+      # Get the valid API key from Rails credentials or environment variable
+      valid_key = fetch_api_key
+      return false if valid_key.nil? || valid_key.empty?
+
+      # Use secure comparison to prevent timing attacks
+      ActiveSupport::SecurityUtils.secure_compare(api_key, valid_key)
+    end
+
+    def fetch_api_key
+      # Priority: Environment variable > Rails credentials
+      ENV.fetch('API_KEY', nil) || Rails.application.credentials.dig(:api_key)
+    end
 
     def unauthorized_response
       [
