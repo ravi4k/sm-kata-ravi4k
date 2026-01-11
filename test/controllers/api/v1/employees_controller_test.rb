@@ -115,6 +115,39 @@ module Api
         json_response = JSON.parse(@response.body)
         assert json_response.key?('errors')
       end
+
+      # UPDATE tests
+      test 'should update employee with valid attributes' do
+        new_name = Faker::Name.name
+        patch api_v1_employee_url(@employee), params: { employee: { full_name: new_name } }
+        assert_response :success
+        @employee.reload
+        assert_equal new_name, @employee.full_name
+      end
+
+      test 'update should return json' do
+        patch api_v1_employee_url(@employee), params: { employee: { full_name: Faker::Name.name } }
+        assert_equal 'application/json; charset=utf-8', @response.content_type
+      end
+
+      test 'update should return the updated employee' do
+        new_name = Faker::Name.name
+        patch api_v1_employee_url(@employee), params: { employee: { full_name: new_name } }
+        json_response = JSON.parse(@response.body)
+        assert_equal new_name, json_response['full_name']
+      end
+
+      test 'should not update employee with invalid attributes' do
+        patch api_v1_employee_url(@employee), params: { employee: { full_name: '' } }
+        assert_response :unprocessable_entity
+        @employee.reload
+        assert_not_equal '', @employee.full_name
+      end
+
+      test 'update should return not found for non-existent employee' do
+        patch api_v1_employee_url(employee_id: 'non-existent-id'), params: { employee: { full_name: Faker::Name.name } }
+        assert_response :not_found
+      end
     end
   end
 end

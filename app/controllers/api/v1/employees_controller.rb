@@ -1,7 +1,7 @@
 module Api
   module V1
     class EmployeesController < ApplicationController
-      before_action :set_employee, only: [:show]
+      before_action :set_employee, only: [:show, :update]
 
       # Pagination defaults
       DEFAULT_PAGE = 1
@@ -34,6 +34,11 @@ module Api
       end
 
       def update
+        if @employee.update(employee_params)
+          render json: @employee, serializer: EmployeeSerializer
+        else
+          render json: { errors: @employee.errors }, status: :unprocessable_entity
+        end
       end
 
       def destroy
