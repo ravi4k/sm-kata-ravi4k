@@ -159,4 +159,81 @@ class EmployeeTest < ActiveSupport::TestCase
     assert_not_nil employee.id
     assert Employee.find(employee.id)
   end
+
+  # Email validation tests
+  test 'should allow blank email' do
+    employee = Employee.new(
+      full_name: Faker::Name.name,
+      job_title: Faker::Job.title,
+      country: Faker::Address.country,
+      salary: Faker::Number.between(from: 10_000, to: 100_000).to_f
+    )
+    assert employee.valid?
+  end
+
+  test 'should accept valid email format' do
+    employee = Employee.new(
+      full_name: Faker::Name.name,
+      job_title: Faker::Job.title,
+      country: Faker::Address.country,
+      salary: Faker::Number.between(from: 10_000, to: 100_000).to_f,
+      email: 'test@example.com'
+    )
+    assert employee.valid?
+  end
+
+  test 'should reject invalid email format' do
+    employee = Employee.new(
+      full_name: Faker::Name.name,
+      job_title: Faker::Job.title,
+      country: Faker::Address.country,
+      salary: Faker::Number.between(from: 10_000, to: 100_000).to_f,
+      email: 'invalid-email'
+    )
+    assert_not employee.valid?
+    assert employee.errors[:email].any? { |msg| msg.include?('valid email') }
+  end
+
+  test 'should require unique email' do
+    existing_employee = Employee.create!(
+      full_name: Faker::Name.name,
+      job_title: Faker::Job.title,
+      country: Faker::Address.country,
+      salary: Faker::Number.between(from: 10_000, to: 100_000).to_f,
+      email: 'unique@example.com'
+    )
+    employee = Employee.new(
+      full_name: Faker::Name.name,
+      job_title: Faker::Job.title,
+      country: Faker::Address.country,
+      salary: Faker::Number.between(from: 10_000, to: 100_000).to_f,
+      email: 'UNIQUE@example.com' # case-insensitive
+    )
+    assert_not employee.valid?
+    assert_includes employee.errors[:email], 'has already been taken'
+  end
+
+  # Normalization tests
+  test 'should strip whitespace from full_name' do
+    employee = Employee.new(
+      full_name: '  John   Doe  ',
+      job_title: Faker::Job.title,
+      country: Faker::Address.country,
+      salary: Faker::Number.between(from: 10_000, to: 100_000).to_f
+    )
+    employee.valid?
+    assert_equal 'John Doe', employee.full_name
+  end
+
+  test 'should normalize email to lowercase' do
+    employee = Employee.new(
+      full_name: Faker::Name.name,
+      job_title: Faker::Job.title,
+      country: Faker::Address.country,
+      salary: Faker::Number.between(from: 10_000, to: 100_000).to_f,
+      email: 'TEST@EXAMPLE.COM'
+    )
+    employee.valid?
+    assert_equal 'test@example.com', employee.email
+  end
 end
