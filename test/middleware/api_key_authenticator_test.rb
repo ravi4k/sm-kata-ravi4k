@@ -51,10 +51,35 @@ class ApiKeyAuthenticatorTest < ActiveSupport::TestCase
     assert_equal 401, status
   end
 
+  test 'rejects request with empty API key' do
+    env = mock_env(api_key: '')
+    status, _headers, _body = @middleware.call(env)
+
+    assert_equal 401, status
+  end
+
   test 'rejects request with invalid API key' do
     env = mock_env(api_key: 'invalid-key')
     status, _headers, _body = @middleware.call(env)
 
     assert_equal 401, status
+  end
+
+  test 'returns JSON error response for unauthorized requests' do
+    env = mock_env
+    _status, headers, body = @middleware.call(env)
+
+    assert_equal 'application/json', headers['Content-Type']
+
+    response = JSON.parse(body.first)
+    assert_equal 'Unauthorized', response['error']
+    assert_includes response['message'], 'X-Api-Key'
+  end
+
+  test 'includes WWW-Authenticate header in unauthorized response' do
+    env = mock_env
+    _status, headers, _body = @middleware.call(env)
+
+    assert_equal 'ApiKey realm="API"', headers['WWW-Authenticate']
   end
 end
