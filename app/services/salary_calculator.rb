@@ -26,4 +26,16 @@ class SalaryCalculator
       net_salary: net_salary
     }
   end
+
+  def calculate_metrics(filter_by:, filter_value:, metrics: [])
+    validate_metrics_params(filter_by, filter_value, metrics)
+  end
+
+  private
+
+  def validate_metrics_params(filter_by, filter_value, metrics)
+    unless SalaryConstants::Metrics::FILTER_BY.include?(filter_by)
+      raise ArgumentError, "Invalid filter_by parameter. Allowed values: #{SalaryConstants::Metrics::FILTER_BY.join(', ')}"
+    end
+  end
 end
