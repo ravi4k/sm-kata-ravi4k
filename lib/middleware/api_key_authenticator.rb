@@ -5,6 +5,13 @@ module Middleware
     # Header name for API key
     HEADER_NAME = 'HTTP_X_API_KEY'
 
+    # Paths excluded from authentication
+    EXCLUDED_PATHS = [
+      '/up',           # Health check endpoint
+      '/apipie',       # API documentation
+      '/apipie.json'   # API documentation JSON
+    ].freeze
+
     # Error response for unauthorized requests
     UNAUTHORIZED_RESPONSE = {
       error: 'Unauthorized',
@@ -16,6 +23,11 @@ module Middleware
     end
 
     def call(env)
+      request = Rack::Request.new(env)
+
+      # Skip authentication for excluded paths
+      return @app.call(env) if excluded_path?(request.path)
+
       # Validate API key
       api_key = env[HEADER_NAME]
 
@@ -27,6 +39,10 @@ module Middleware
     end
 
     private
+
+    def excluded_path?(path)
+      EXCLUDED_PATHS.any? { |excluded| path.start_with?(excluded) }
+    end
 
     def valid_api_key?(api_key)
       return false if api_key.nil? || api_key.empty?
