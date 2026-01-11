@@ -45,5 +45,9 @@ class SalaryCalculator
     if filter_by == 'country' && !Country.exists?(code: filter_value)
       raise ArgumentError, "Invalid country code: #{filter_value}"
     end
+
+    if metrics.blank?
+      raise ArgumentError, 'at least one metric must be specified'
+    end
   end
 end
