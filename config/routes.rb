@@ -15,6 +15,10 @@ Rails.application.routes.draw do
       resources :employees, param: :employee_id do
         get :salary, controller: :salaries, action: :show, on: :member
       end
+
+      resources :salaries, only: [] do
+        get :metrics, on: :collection
+      end
     end
   end
 end
