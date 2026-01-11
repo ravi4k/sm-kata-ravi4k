@@ -148,5 +148,21 @@ class SalaryCalculatorTest < ActiveSupport::TestCase
 
       assert_match(/at least one metric must be specified/, error.message)
     end
+
+    test 'should raise error for invalid metric type' do
+      error = assert_raises(ArgumentError) do
+        @calculator.calculate_metrics(filter_by: 'country', filter_value: 'IN', metrics: ['invalid_metric'])
+      end
+
+      assert_match(/Invalid metrics parameter/, error.message)
+    end
+
+    test 'should raise error when metrics array contains mix of valid and invalid types' do
+      error = assert_raises(ArgumentError) do
+        @calculator.calculate_metrics(filter_by: 'country', filter_value: 'IN', metrics: %w[avg invalid_metric])
+      end
+
+      assert_match(/Invalid metrics parameter/, error.message)
+    end
   end
 end
