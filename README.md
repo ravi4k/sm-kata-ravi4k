@@ -63,6 +63,17 @@
 
 </td>
 </tr>
+<tr>
+<td width="50%" colspan="2">
+
+### 🔐 API Key Authentication
+- Middleware-based authorization
+- Secure comparison (timing attack prevention)
+- Configurable via environment variable or Rails credentials
+- Excluded paths for health checks & documentation
+
+</td>
+</tr>
 </table>
 
 ---
@@ -107,6 +118,20 @@ bin/rails server
 
 🎉 **API is now running at** `http://localhost:3000`
 
+### Setting Up API Key
+
+The API requires authentication via an API key. Set the `API_KEY` environment variable:
+
+```bash
+# Option 1: Environment variable (recommended for development)
+export API_KEY="your-secure-api-key-here"
+bin/rails server
+
+# Option 2: Using Rails credentials (recommended for production)
+bin/rails credentials:edit
+# Add: api_key: your-secure-api-key-here
+```
+
 ### Running Tests
 
 ```bash
@@ -124,9 +149,10 @@ bin/rails test --verbose          # With detailed output
 # Build the image
 docker build -t incubyte-salary-api .
 
-# Run the container
+# Run the container (with API key)
 docker run -d -p 80:80 \
   -e RAILS_MASTER_KEY=$(cat config/master.key) \
+  -e API_KEY="your-secure-api-key-here" \
   --name salary-api \
   incubyte-salary-api
 ```
@@ -136,7 +162,7 @@ docker run -d -p 80:80 \
 Docker Compose file is provided for easier management and is ready for production use.
 
 ```bash
-RAILS_MASTER_KEY=$(cat config/master.key) docker-compose up -d
+RAILS_MASTER_KEY=$(cat config/master.key) API_KEY="your-secure-api-key-here" docker-compose up -d
 ```
 
 <details>
@@ -157,7 +183,9 @@ Import the included collection for easy API testing:
 
 📁 [`postman/Incubyte_Salary_API.postman_collection.json`](postman/Incubyte_Salary_API.postman_collection.json)
 
-**Setup:** Set `base_url` variable to `http://localhost:3000`
+**Setup:**
+1. Set `base_url` variable to `http://localhost:3000`
+2. Set `api_key` variable to your API key
 
 <details>
 <summary><strong>📋 Collection Contents</strong></summary>
@@ -173,11 +201,57 @@ Import the included collection for easy API testing:
 
 ---
 
+## 🔐 Authentication
+
+All API endpoints require authentication via an API key passed in the `X-Api-Key` header.
+
+### Configuration
+
+| Method | Priority | Usage |
+|:-------|:---------|:------|
+| **Environment Variable** | 1st | `export API_KEY="your-key"` |
+| **Rails Credentials** | 2nd | `api_key: your-key` in credentials |
+
+### Making Authenticated Requests
+
+```bash
+# Using curl
+curl -H "X-Api-Key: your-api-key" http://localhost:3000/api/v1/employees
+
+# Using httpie
+http GET http://localhost:3000/api/v1/employees X-Api-Key:your-api-key
+```
+
+### Excluded Endpoints
+
+The following endpoints do **not** require authentication:
+
+| Endpoint | Purpose |
+|:---------|:--------|
+| `/up` | Health check |
+| `/apipie` | API documentation |
+| `/apipie.json` | API documentation (JSON) |
+
+### Error Response
+
+Requests without a valid API key receive:
+
+```json
+{
+  "error": "Unauthorized",
+  "message": "Invalid or missing API key. Please provide a valid API key in the X-Api-Key header."
+}
+```
+
+**Status Code:** `401 Unauthorized`
+
+---
+
 ## 📚 API Documentation
 
 > **Base URL:** `/api/v1`
 >
-> **Interactive Docs:** Available at `/apipie` when server is running
+> **Interactive Docs:** Available at `/apipie` when server is running (no authentication required)
 
 ---
 
@@ -423,6 +497,7 @@ GET /api/v1/salaries/metrics?filter_by=country&filter_value=IN&metrics[]=avg&met
 | `201` | ✅ Created |
 | `204` | ✅ No Content (deletion successful) |
 | `400` | ❌ Bad Request (invalid parameters) |
+| `401` | ❌ Unauthorized (missing/invalid API key) |
 | `404` | ❌ Not Found |
 | `422` | ❌ Validation errors |
 | `500` | ❌ Internal Server Error |
@@ -555,25 +630,22 @@ This project was developed with AI assistance for transparency:
 ### Sample Prompts
 
 <details>
-<summary><strong>📝 View example prompts used</strong></summary>
+<summary><strong>📝 Prompts used</strong></summary>
 
 **Initial Setup:**
 > "Create a Rails API-only application structure for an employee salary management system. I need CRUD for employees with fields: full_name, job_title, country, and salary. Use UUID for employee IDs and follow RESTful conventions."
 
 **TDD:**
 > "Write failing tests for an Employee model that validates: full_name (required, 2-100 chars, letters only), job_title (required), salary (positive number, max 100 million). Follow TDD - tests should fail first."
-> "Write controller tests for EmployeesController covering: index (with pagination, filtering, sorting), show, create, update, delete. Include error handling tests."
-> "Write service tests for SalaryCalculator that calculates net salary after TDS deductions based on country."
-> "Write tests for SalaryMetricsService that computes min, max, avg salaries filtered by country or job title."
+
+**Service Layer:**
+> "Create a SalaryCalculator service class that calculates net salary with TDS deductions. India has 10% TDS, US has 12%, other countries have 0%."
 
 **Database Design:**
 > "Instead of storing country as a string on employees, create a separate Country model with code, name, and tds_rate. Link employees to countries via foreign key."
 
 **Edge Cases:**
 > "Add comprehensive validation tests for edge cases: duplicate emails (case-insensitive), salary at exactly max value, names with apostrophes and hyphens like O'Brien or Mary-Jane."
-
-**Documentation and Readme:**
-> "Generate complete API documentation using Apipie for all endpoints, including request/response examples and error handling. Also, create a detailed README with setup instructions, features, and architecture decisions."
 
 </details>
 

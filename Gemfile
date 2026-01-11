@@ -36,6 +36,8 @@ gem 'apipie-rails', '~> 1.5.0'
 
 gem 'active_model_serializers', '~> 0.10.0'
 
+gem 'dotenv-rails'
+
 # Use Rack CORS for handling Cross-Origin Resource Sharing (CORS), making cross-origin Ajax possible
 # gem "rack-cors"
 

@@ -2,14 +2,40 @@
 	"info": {
 		"_postman_id": "incubyte-salary-api-collection",
 		"name": "Incubyte Salary Management API",
-		"description": "API collection for the Incubyte Salary Management application. This collection includes all endpoints for managing employees and calculating salaries with country-specific tax deductions.\n\n## Setup\n\n1. Set the `base_url` variable to your API server (default: http://localhost:3000)\n2. Run the \"Create Employee\" request first to get an employee_id for other requests\n\n## Features\n\n- Employee CRUD operations\n- Salary calculation with TDS deductions\n- Salary metrics (min, max, avg) by country or job title",
+		"description": "API collection for the Incubyte Salary Management application. This collection includes all endpoints for managing employees and calculating salaries with country-specific tax deductions.\n\n## Setup\n\n1. Set the `base_url` variable to your API server (default: http://localhost:3000)\n2. Set the `api_key` variable to your API key for authentication\n3. Run the \"Create Employee\" request first to get an employee_id for other requests\n\n## Authentication\n\nAll API endpoints require authentication via the `X-Api-Key` header. The collection is pre-configured to include this header using the `api_key` variable.\n\n## Features\n\n- Employee CRUD operations\n- Salary calculation with TDS deductions\n- Salary metrics (min, max, avg) by country or job title",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "apikey",
+		"apikey": [
+			{
+				"key": "key",
+				"value": "X-Api-Key",
+				"type": "string"
+			},
+			{
+				"key": "value",
+				"value": "{{api_key}}",
+				"type": "string"
+			},
+			{
+				"key": "in",
+				"value": "header",
+				"type": "string"
+			}
+		]
 	},
 	"variable": [
 		{
 			"key": "base_url",
 			"value": "http://localhost:3000",
 			"type": "string"
+		},
+		{
+			"key": "api_key",
+			"value": "your-api-key-here",
+			"type": "string",
+			"description": "API key for authentication. Set this to your actual API key."
 		},
 		{
 			"key": "employee_id",
@@ -794,7 +820,74 @@
 							"host": ["{{base_url}}"],
 							"path": ["up"]
 						},
-						"description": "Returns 200 if the application is healthy, 500 otherwise."
+						"description": "Returns 200 if the application is healthy, 500 otherwise. This endpoint does NOT require authentication."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Authentication",
+			"description": "API key authentication examples",
+			"item": [
+				{
+					"name": "Test Unauthorized Request",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/employees",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "employees"]
+						},
+						"description": "Example of an unauthorized request without API key. Expected response: 401 Unauthorized."
+					},
+					"response": []
+				},
+				{
+					"name": "Test Invalid API Key",
+					"request": {
+						"auth": {
+							"type": "apikey",
+							"apikey": [
+								{
+									"key": "key",
+									"value": "X-Api-Key",
+									"type": "string"
+								},
+								{
+									"key": "value",
+									"value": "invalid-api-key",
+									"type": "string"
+								},
+								{
+									"key": "in",
+									"value": "header",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/employees",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "employees"]
+						},
+						"description": "Example of a request with an invalid API key. Expected response: 401 Unauthorized."
 					},
 					"response": []
 				}
