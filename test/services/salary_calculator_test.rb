@@ -140,5 +140,13 @@ class SalaryCalculatorTest < ActiveSupport::TestCase
 
       assert_match(/Invalid country code/, error.message)
     end
+
+    test 'should raise error for empty metrics array' do
+      error = assert_raises(ArgumentError) do
+        @calculator.calculate_metrics(filter_by: 'country', filter_value: 'IN', metrics: [])
+      end
+
+      assert_match(/at least one metric must be specified/, error.message)
+    end
   end
 end
