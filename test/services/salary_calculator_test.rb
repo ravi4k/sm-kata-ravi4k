@@ -233,5 +233,24 @@ class SalaryCalculatorTest < ActiveSupport::TestCase
       assert_equal 150_000.0, result.max_salary
       assert_equal 3, result.employee_count
     end
+
+    # Edge cases
+    test 'should return nil for metrics when no employees match the filter' do
+      result = @calculator.calculate_metrics(filter_by: 'job_title', filter_value: 'CEO', metrics: %w[avg min max count])
+
+      assert_nil result.avg_salary
+      assert_nil result.min_salary
+      assert_nil result.max_salary
+      assert_equal 0, result.employee_count
+    end
+
+    test 'should handle single employee in filter result' do
+      result = @calculator.calculate_metrics(filter_by: 'job_title', filter_value: 'Designer', metrics: %w[avg min max count])
+
+      assert_in_delta 90_000.0, result.avg_salary, 0.01
+      assert_equal 90_000.0, result.min_salary
+      assert_equal 90_000.0, result.max_salary
+      assert_equal 1, result.employee_count
+    end
   end
 end
