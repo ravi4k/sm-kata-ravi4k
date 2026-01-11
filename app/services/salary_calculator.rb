@@ -41,5 +41,9 @@ class SalaryCalculator
     if filter_value.blank?
       raise ArgumentError, 'filter_value parameter cannot be blank'
     end
+
+    if filter_by == 'country' && !Country.exists?(code: filter_value)
+      raise ArgumentError, "Invalid country code: #{filter_value}"
+    end
   end
 end
