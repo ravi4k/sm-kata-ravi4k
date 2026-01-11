@@ -198,5 +198,40 @@ class SalaryCalculatorTest < ActiveSupport::TestCase
       assert_equal 120_000.0, result.max_salary
       assert_equal 3, result.employee_count
     end
+
+    # Filter by job_title tests
+    test 'should calculate average salary for employees filtered by job_title' do
+      result = @calculator.calculate_metrics(filter_by: 'job_title', filter_value: 'Software Engineer', metrics: ['avg'])
+
+      # India: 100000 + 120000, USA: 150000 => avg = 370000 / 3
+      assert_in_delta 123_333.33, result.avg_salary, 0.01
+    end
+
+    test 'should calculate min salary for employees filtered by job_title' do
+      result = @calculator.calculate_metrics(filter_by: 'job_title', filter_value: 'Software Engineer', metrics: ['min'])
+
+      assert_equal 100_000.0, result.min_salary
+    end
+
+    test 'should calculate max salary for employees filtered by job_title' do
+      result = @calculator.calculate_metrics(filter_by: 'job_title', filter_value: 'Software Engineer', metrics: ['max'])
+
+      assert_equal 150_000.0, result.max_salary
+    end
+
+    test 'should calculate employee count for employees filtered by job_title' do
+      result = @calculator.calculate_metrics(filter_by: 'job_title', filter_value: 'Software Engineer', metrics: ['count'])
+
+      assert_equal 3, result.employee_count
+    end
+
+    test 'should calculate multiple metrics at once for job_title filter' do
+      result = @calculator.calculate_metrics(filter_by: 'job_title', filter_value: 'Software Engineer', metrics: %w[avg min max count])
+
+      assert_in_delta 123_333.33, result.avg_salary, 0.01
+      assert_equal 100_000.0, result.min_salary
+      assert_equal 150_000.0, result.max_salary
+      assert_equal 3, result.employee_count
+    end
   end
 end
