@@ -171,5 +171,32 @@ class SalaryCalculatorTest < ActiveSupport::TestCase
 
       assert_in_delta 100_000.0, result.avg_salary, 0.01 # (100000 + 120000 + 80000) / 3
     end
+
+    test 'should calculate min salary for employees filtered by country' do
+      result = @calculator.calculate_metrics(filter_by: 'country', filter_value: 'IN', metrics: ['min'])
+
+      assert_equal 80_000.0, result.min_salary
+    end
+
+    test 'should calculate max salary for employees filtered by country' do
+      result = @calculator.calculate_metrics(filter_by: 'country', filter_value: 'IN', metrics: ['max'])
+
+      assert_equal 120_000.0, result.max_salary
+    end
+
+    test 'should calculate employee count for employees filtered by country' do
+      result = @calculator.calculate_metrics(filter_by: 'country', filter_value: 'IN', metrics: ['count'])
+
+      assert_equal 3, result.employee_count
+    end
+
+    test 'should calculate multiple metrics at once for country filter' do
+      result = @calculator.calculate_metrics(filter_by: 'country', filter_value: 'IN', metrics: %w[avg min max count])
+
+      assert_in_delta 100_000.0, result.avg_salary, 0.01
+      assert_equal 80_000.0, result.min_salary
+      assert_equal 120_000.0, result.max_salary
+      assert_equal 3, result.employee_count
+    end
   end
 end
