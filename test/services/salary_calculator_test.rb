@@ -2,10 +2,15 @@ require 'test_helper'
 
 class SalaryCalculatorTest < ActiveSupport::TestCase
   setup do
+    @calculator = SalaryCalculator.new
     @india = Country.create!(code: 'IN', name: 'India', tds_rate: 10.0)
     @usa = Country.create!(code: 'US', name: 'United States', tds_rate: 12.0)
     @uk = Country.create!(code: 'UK', name: 'United Kingdom', tds_rate: 0.0)
   end
+
+  # ============================================================
+  # Tests for calculate_employee_salary
+  # ============================================================
 
   test 'should calculate salary for Indian employee with 10% TDS' do
     employee = Employee.create!(
@@ -15,7 +20,7 @@ class SalaryCalculatorTest < ActiveSupport::TestCase
       salary: 100_000.0
     )
 
-    result = SalaryCalculator.new(employee).calculate
+    result = @calculator.calculate_employee_salary(employee)
 
     assert_equal 100_000.0, result[:gross_salary]
     assert_equal 10_000.0, result[:tds_deduction]
@@ -32,7 +37,7 @@ class SalaryCalculatorTest < ActiveSupport::TestCase
       salary: 150_000.0
     )
 
-    result = SalaryCalculator.new(employee).calculate
+    result = @calculator.calculate_employee_salary(employee)
 
     assert_equal 150_000.0, result[:gross_salary]
     assert_equal 18_000.0, result[:tds_deduction]
@@ -49,7 +54,7 @@ class SalaryCalculatorTest < ActiveSupport::TestCase
       salary: 80_000.0
     )
 
-    result = SalaryCalculator.new(employee).calculate
+    result = @calculator.calculate_employee_salary(employee)
 
     assert_equal 80_000.0, result[:gross_salary]
     assert_equal 0.0, result[:tds_deduction]
@@ -66,7 +71,7 @@ class SalaryCalculatorTest < ActiveSupport::TestCase
       salary: 75_555.55
     )
 
-    result = SalaryCalculator.new(employee).calculate
+    result = @calculator.calculate_employee_salary(employee)
 
     assert_in_delta 75_555.55, result[:gross_salary], 0.01
     assert_in_delta 7_555.56, result[:tds_deduction], 0.01
@@ -81,7 +86,7 @@ class SalaryCalculatorTest < ActiveSupport::TestCase
       salary: 50_000.0
     )
 
-    result = SalaryCalculator.new(employee).calculate
+    result = @calculator.calculate_employee_salary(employee)
 
     assert_equal employee.employee_id, result[:employee_id]
     assert_equal @india.name, result[:country]
