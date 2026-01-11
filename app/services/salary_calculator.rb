@@ -37,5 +37,9 @@ class SalaryCalculator
     unless SalaryConstants::Metrics::FILTER_BY.include?(filter_by)
       raise ArgumentError, "Invalid filter_by parameter. Allowed values: #{SalaryConstants::Metrics::FILTER_BY.join(', ')}"
     end
+
+    if filter_value.blank?
+      raise ArgumentError, 'filter_value parameter cannot be blank'
+    end
   end
 end
