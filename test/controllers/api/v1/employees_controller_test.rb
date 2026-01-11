@@ -4,17 +4,31 @@ module Api
   module V1
     class EmployeesControllerTest < ActionDispatch::IntegrationTest
       setup do
+        @country = Country.create!(code: 'IN', name: 'India', tds_rate: 10.0)
+        @country2 = Country.create!(code: 'US', name: 'United States', tds_rate: 12.0)
         @employee = Employee.create!(
           full_name: Faker::Name.name,
           job_title: Faker::Job.title,
-          country: Faker::Address.country,
+          country: @country,
           salary: Faker::Number.between(from: 10_000, to: 100_000).to_f
         )
+        @model_attributes = {
+          full_name: Faker::Name.name,
+          job_title: Faker::Job.title,
+          country: @country,
+          salary: Faker::Number.between(from: 10_000, to: 100_000).to_f
+        }
         @valid_attributes = {
           full_name: Faker::Name.name,
           job_title: Faker::Job.title,
-          country: Faker::Address.country,
+          country_code: @country.code,
           salary: Faker::Number.between(from: 10_000, to: 100_000).to_f
+        }
+        @invalid_attributes = {
+          full_name: '',
+          job_title: '',
+          country_code: nil,
+          salary: nil
         }
       end
 
@@ -49,7 +63,7 @@ module Api
       end
 
       test 'index should support pagination parameters' do
-        5.times { Employee.create!(@valid_attributes) }
+        5.times { Employee.create!(@model_attributes) }
 
         get api_v1_employees_url, params: { page: 1, per_page: 2 }
         json_response = JSON.parse(@response.body)
@@ -58,24 +72,24 @@ module Api
         assert_equal 2, json_response['meta']['per_page']
       end
 
-      test 'index should filter by country' do
-        Employee.create!(@valid_attributes.merge(country: 'TestCountry'))
-        get api_v1_employees_url, params: { filters: { country: 'TestCountry' } }
+      test 'index should filter by country name' do
+        Employee.create!(@model_attributes.merge(country: @country2))
+        get api_v1_employees_url, params: { filters: { country: 'United States' } }
         json_response = JSON.parse(@response.body)
         json_response['employees'].each do |emp|
-          assert_equal 'TestCountry', emp['country']
+          assert_equal emp['country']['name'], 'United States'
         end
       end
 
       test 'index should filter by name' do
-        Employee.create!(@valid_attributes.merge(full_name: 'SearchableName Person'))
-        get api_v1_employees_url, params: { filters: { full_name: 'SearchableName Person' } }
+        Employee.create!(@model_attributes.merge(full_name: 'SearchableName Person'))
+        get api_v1_employees_url, params: { filters: { name: 'SearchableName' } }
         json_response = JSON.parse(@response.body)
         assert json_response['employees'].any? { |emp| emp['full_name'].include?('SearchableName') }
       end
 
       test 'index should filter by salary range' do
-        Employee.create!(@valid_attributes.merge(salary: 75_000))
+        Employee.create!(@model_attributes.merge(salary: 75_000))
         get api_v1_employees_url, params: { filters: { min_salary: 70_000, max_salary: 80_000 } }
         json_response = JSON.parse(@response.body)
         json_response['employees'].each do |emp|
@@ -111,7 +125,7 @@ module Api
         assert_equal @employee.employee_id, json_response['employee_id']
         assert_equal @employee.full_name, json_response['full_name']
         assert_equal @employee.job_title, json_response['job_title']
-        assert_equal @employee.country, json_response['country']
+        assert_equal @employee.country.name, json_response['country']['name']
         assert_equal @employee.salary.to_s, json_response['salary']
       end
 
@@ -138,17 +152,11 @@ module Api
         json_response = JSON.parse(@response.body)
         assert_equal @valid_attributes[:full_name], json_response['full_name']
         assert_equal @valid_attributes[:job_title], json_response['job_title']
-        assert_equal @valid_attributes[:country], json_response['country']
+        assert_equal @country.name, json_response['country']['name']
         assert_equal @valid_attributes[:salary].to_s, json_response['salary']
       end
 
       test 'should not create employee with invalid attributes' do
-        @invalid_attributes = {
-          full_name: '',
-          job_title: '',
-          country: '',
-          salary: nil
-        }
         assert_no_difference('Employee.count') do
           post api_v1_employees_url, params: { employee: @invalid_attributes }
         end
@@ -156,7 +164,6 @@ module Api
       end
 
       test 'create with invalid attributes should return errors' do
-        @invalid_attributes = { full_name: '', job_title: '', country: '', salary: nil }
         post api_v1_employees_url, params: { employee: @invalid_attributes }
         json_response = JSON.parse(@response.body)
         assert json_response.key?('errors')
@@ -179,7 +186,7 @@ module Api
       end
 
       test 'should not create employee without country' do
-        invalid_attrs = @valid_attributes.merge(country: '')
+        invalid_attrs = @valid_attributes.merge(country_code: nil)
         assert_no_difference('Employee.count') do
           post api_v1_employees_url, params: { employee: invalid_attrs }
         end
@@ -237,6 +244,13 @@ module Api
         patch api_v1_employee_url(@employee), params: { employee: { full_name: new_name } }
         json_response = JSON.parse(@response.body)
         assert_equal new_name, json_response['full_name']
+      end
+
+      test 'should update employee country' do
+        patch api_v1_employee_url(@employee), params: { employee: { country_code: @country2.code } }
+        assert_response :success
+        json_response = JSON.parse(@response.body)
+        assert_equal 'United States', json_response['country']['name']
       end
 
       test 'should not update employee with invalid attributes' do
