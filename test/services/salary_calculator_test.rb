@@ -164,5 +164,12 @@ class SalaryCalculatorTest < ActiveSupport::TestCase
 
       assert_match(/Invalid metrics parameter/, error.message)
     end
+
+    # Filter by country tests
+    test 'should calculate average salary for employees filtered by country' do
+      result = @calculator.calculate_metrics(filter_by: 'country', filter_value: 'IN', metrics: ['avg'])
+
+      assert_in_delta 100_000.0, result.avg_salary, 0.01 # (100000 + 120000 + 80000) / 3
+    end
   end
 end
