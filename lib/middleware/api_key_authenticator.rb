@@ -5,6 +5,12 @@ module Middleware
     # Header name for API key
     HEADER_NAME = 'HTTP_X_API_KEY'
 
+    # Error response for unauthorized requests
+    UNAUTHORIZED_RESPONSE = {
+      error: 'Unauthorized',
+      message: 'Invalid or missing API key. Please provide a valid API key in the X-Api-Key header.'
+    }.freeze
+
     def initialize(app)
       @app = app
     end
@@ -41,8 +47,11 @@ module Middleware
     def unauthorized_response
       [
         401,
-        { 'Content-Type' => 'application/json' },
-        ['{"error":"Unauthorized"}']
+        {
+          'Content-Type' => 'application/json',
+          'WWW-Authenticate' => 'ApiKey realm="API"'
+        },
+        [UNAUTHORIZED_RESPONSE.to_json]
       ]
     end
   end
