@@ -10,5 +10,15 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 0) do
+ActiveRecord::Schema[8.1].define(version: 2026_01_11_141954) do
+  create_table "employees", force: :cascade do |t|
+    t.string "country", null: false
+    t.datetime "created_at", null: false
+    t.string "employee_id", null: false
+    t.string "full_name", null: false
+    t.string "job_title", null: false
+    t.decimal "salary", precision: 10, scale: 2, null: false
+    t.datetime "updated_at", null: false
+    t.index ["employee_id"], name: "index_employees_on_employee_id", unique: true
+  end
 end
