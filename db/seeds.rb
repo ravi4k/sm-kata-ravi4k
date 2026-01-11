@@ -33,10 +33,10 @@ countries = [
 puts 'Seeding countries...'
 
 countries.each do |country_data|
-  countries = Country.find_or_initialize_by(code: country_data[:code])
-  countries.name = country_data[:name]
-  countries.tds_rate = country_data[:tds_rate]
-  countries.save!
+  country = Country.find_or_initialize_by(code: country_data[:code])
+  country.name = country_data[:name]
+  country.tds_rate = country_data[:tds_rate]
+  country.save!
 end
 
 puts "Done! #{Country.count} countries in database."
