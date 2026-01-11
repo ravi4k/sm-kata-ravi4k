@@ -35,6 +35,46 @@ module Api
         render json: salary_data
       end
 
+      api :GET, '/v1/salaries/metrics', 'Get overall salary metrics'
+      description <<-DESC
+        Returns overall salary metrics including average, minimum, and maximum salaries across all employees.
+        Metrics can be filtered by country or job title using query parameters.
+        Metrics to be calculated can be specified using the `metrics` query parameter (comma-separated values: avg, min, max).
+      DESC
+      param :filter_by, SalaryConstants::Metrics::FILTER_BY, desc: 'Filter metrics by country or job title', required: true
+      param :filter_value, String, desc: 'Value for the filter (country name or job title)', required: true
+      param :metrics, Array, in: SalaryConstants::Metrics::METRIC_TYPES, desc: 'Metrics to calculate (comma-separated)', required: false
+      returns code: 200, desc: 'Overall salary metrics' do
+        property :filter_by, String, desc: 'Filter type used (country or job_title)'
+        property :filter_value, String, desc: 'Value used for filtering'
+        property :metrics, Hash, desc: 'Calculated metrics' do
+          property :avg_salary, :decimal, desc: 'Average salary (if requested)'
+          property :min_salary, :decimal, desc: 'Minimum salary (if requested)'
+          property :max_salary, :decimal, desc: 'Maximum salary (if requested)'
+          property :employee_count, :number, desc: 'Total number of employees (if requested)'
+        end
+      end
+      error code: 400, desc: 'Invalid parameters'
+      def metrics
+        filter_by = params[:filter_by]
+        filter_value = params[:filter_value]
+        metrics = params[:metrics] || SalaryConstants::Metrics::METRIC_TYPES
+
+        calculator = SalaryCalculator.new
+        aggregate_record = calculator.calculate_metrics(
+          filter_by: filter_by,
+          filter_value: filter_value,
+          metrics: metrics
+        )
+      rescue ArgumentError => e
+        render json: { error: e.message }, status: :bad_request
+      else
+        render json: aggregate_record,
+               serializer: SalaryMetricsSerializer,
+               filter_by: filter_by,
+               filter_value: filter_value
+      end
+
       private
 
       def set_employee
