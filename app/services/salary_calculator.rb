@@ -29,9 +29,43 @@ class SalaryCalculator
 
   def calculate_metrics(filter_by:, filter_value:, metrics: [])
     validate_metrics_params(filter_by, filter_value, metrics)
+
+    employees = filter_employees(Employee.all, filter_by, filter_value)
+    aggregate_employee_salaries(employees, metrics)
   end
 
   private
+
+  def aggregate_employee_salaries(employees, metrics)
+    if metrics.include?('avg')
+      employees = employees.select('AVG(salary) AS avg_salary')
+    end
+
+    if metrics.include?('min')
+      employees = employees.select('MIN(salary) AS min_salary')
+    end
+
+    if metrics.include?('max')
+      employees = employees.select('MAX(salary) AS max_salary')
+    end
+
+    if metrics.include?('count')
+      employees = employees.select('COUNT(*) AS employee_count')
+    end
+
+    employees.last
+  end
+
+  def filter_employees(employees, filter_by, filter_value)
+    case filter_by
+    when 'country'
+      employees.joins(:country).where(countries: { code: filter_value })
+    when 'job_title'
+      employees.where(job_title: filter_value)
+    else
+      employees
+    end
+  end
 
   def validate_metrics_params(filter_by, filter_value, metrics)
     unless SalaryConstants::Metrics::FILTER_BY.include?(filter_by)
