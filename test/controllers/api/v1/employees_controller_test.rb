@@ -73,6 +73,48 @@ module Api
         get api_v1_employee_url(employee_id: 'non-existent-id')
         assert_response :not_found
       end
+
+      # CREATE tests
+      test 'should create employee with valid attributes' do
+        assert_difference('Employee.count', 1) do
+          post api_v1_employees_url, params: { employee: @valid_attributes }
+        end
+        assert_response :created
+      end
+
+      test 'create should return json' do
+        post api_v1_employees_url, params: { employee: @valid_attributes }
+        assert_equal 'application/json; charset=utf-8', @response.content_type
+      end
+
+      test 'create should return the created employee' do
+        post api_v1_employees_url, params: { employee: @valid_attributes }
+        json_response = JSON.parse(@response.body)
+        assert_equal @valid_attributes[:full_name], json_response['full_name']
+        assert_equal @valid_attributes[:job_title], json_response['job_title']
+        assert_equal @valid_attributes[:country], json_response['country']
+        assert_equal @valid_attributes[:salary].to_s, json_response['salary']
+      end
+
+      test 'should not create employee with invalid attributes' do
+        @invalid_attributes = {
+          full_name: '',
+          job_title: '',
+          country: '',
+          salary: nil
+        }
+        assert_no_difference('Employee.count') do
+          post api_v1_employees_url, params: { employee: @invalid_attributes }
+        end
+        assert_response :unprocessable_entity
+      end
+
+      test 'create with invalid attributes should return errors' do
+        @invalid_attributes = { full_name: '', job_title: '', country: '', salary: nil }
+        post api_v1_employees_url, params: { employee: @invalid_attributes }
+        json_response = JSON.parse(@response.body)
+        assert json_response.key?('errors')
+      end
     end
   end
 end

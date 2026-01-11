@@ -24,6 +24,13 @@ module Api
       end
 
       def create
+        @employee = Employee.new(employee_params)
+
+        if @employee.save
+          render json: @employee, serializer: EmployeeSerializer, status: :created
+        else
+          render json: { errors: @employee.errors }, status: :unprocessable_entity
+        end
       end
 
       def update
@@ -87,6 +94,10 @@ module Api
         @employee = Employee.find_by!(employee_id: params[:employee_id])
       rescue ActiveRecord::RecordNotFound
         render json: { error: 'Employee not found' }, status: :not_found
+      end
+
+      def employee_params
+        params.require(:employee).permit(:employee_id, :full_name, :job_title, :country, :salary, :email)
       end
     end
   end
