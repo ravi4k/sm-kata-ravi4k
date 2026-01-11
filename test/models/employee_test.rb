@@ -115,4 +115,48 @@ class EmployeeTest < ActiveSupport::TestCase
     assert_not employee.valid?
     assert employee.errors[:salary].present?
   end
+
+  test 'should auto generate employee_id' do
+    employee = Employee.new(
+      full_name: Faker::Name.name,
+      job_title: Faker::Job.title,
+      country: Faker::Address.country,
+      salary: Faker::Number.between(from: 10_000, to: 100_000).to_f
+    )
+    assert_nil employee.employee_id
+    employee.save!
+    assert_not_nil employee.employee_id
+  end
+
+  test 'should require unique employee_id' do
+    employee_id = SecureRandom.uuid
+    _existing_employee = Employee.create!(
+      employee_id: employee_id,
+      full_name: Faker::Name.name,
+      job_title: Faker::Job.title,
+      country: Faker::Address.country,
+      salary: Faker::Number.between(from: 10_000, to: 100_000).to_f
+    )
+    employee = Employee.new(
+      employee_id: employee_id,
+      full_name: Faker::Name.name,
+      job_title: Faker::Job.title,
+      country: Faker::Address.country,
+      salary: Faker::Number.between(from: 10_000, to: 100_000).to_f
+    )
+    assert_not employee.valid?
+    assert_includes employee.errors[:employee_id], 'has already been taken'
+  end
+
+  test 'should save to database' do
+    employee = Employee.new(
+      full_name: Faker::Name.name,
+      job_title: Faker::Job.title,
+      country: Faker::Address.country,
+      salary: Faker::Number.between(from: 10_000, to: 100_000).to_f
+    )
+    assert employee.save
+    assert_not_nil employee.id
+    assert Employee.find(employee.id)
+  end
 end
