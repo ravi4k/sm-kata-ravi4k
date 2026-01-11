@@ -124,5 +124,13 @@ class SalaryCalculatorTest < ActiveSupport::TestCase
 
       assert_match(/Invalid filter_by parameter/, error.message)
     end
+
+    test 'should raise error for blank filter_value' do
+      error = assert_raises(ArgumentError) do
+        @calculator.calculate_metrics(filter_by: 'country', filter_value: '', metrics: ['avg'])
+      end
+
+      assert_match(/filter_value parameter cannot be blank/, error.message)
+    end
   end
 end
